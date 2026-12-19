@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BUBT Course Distribution System</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- SheetJS for Excel Import/Export -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+  <!-- Docx JS for Word (.docx) Generation -->
+  <script src="https://cdn.jsdelivr.net/npm/docx@8.5.0/build/index.umd.js"></script>
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div class="app-container">
+    
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand-title">
+        <div class="brand-logo" id="brandLogoText">CE</div>
+        <div class="brand-text">
+          <h1 id="headerUniversityText">BUBT Course Distribution System</h1>
+          <p id="headerSubtext">Department of Civil Engineering • Fall 2026 Term</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button id="btnOpenSettings" class="btn btn-secondary" title="Configure Semester Term, Department, and Institution settings">
+          ⚙️ Settings
+        </button>
+        <button id="btnExportDocx" class="btn btn-primary" title="Export course distribution to official Word (.docx) report format">
+          📝 Export Word (.docx)
+        </button>
+        <button id="btnExportExcel" class="btn btn-emerald" title="Export updated course distribution to Excel">
+          📊 Export Excel (.xlsx)
+        </button>
+        <button id="btnExportCSV" class="btn btn-secondary" title="Export data to CSV format">
+          📄 Export CSV
+        </button>
+        <button id="btnImportExcel" class="btn btn-secondary" title="Upload an existing course distribution Excel file">
+          📁 Import Excel
+        </button>
+        <input type="file" id="fileInputExcel" accept=".xlsx, .xls" style="display: none;">
+        <button id="btnResetData" class="btn btn-danger" title="Reset all faculty codes to default">
+          🔄 Reset
+        </button>
+      </div>
+    </header>
+
+    <!-- KPI Dashboard Cards -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-header">
+          <span>Total Sections</span>
+          <span>📚</span>
+        </div>
+        <div class="kpi-value" id="kpiTotalSections">98</div>
+        <div class="kpi-subtext">55 Theory • 43 Sessional/Labs</div>
+      </div>
+
+      <div class="kpi-card assigned">
+        <div class="kpi-header">
+          <span>Faculty Assigned</span>
+          <span>✓</span>
+        </div>
+        <div class="kpi-value text-emerald" id="kpiAssigned">0 (0%)</div>
+        <div class="kpi-subtext">Assigned faculty code entries</div>
+      </div>
+
+      <div class="kpi-card unassigned">
+        <div class="kpi-header">
+          <span>Pending Allocation</span>
+          <span>⏳</span>
+        </div>
+        <div class="kpi-value text-amber" id="kpiUnassigned">98</div>
+        <div class="kpi-subtext">Awaiting faculty code assignment</div>
+      </div>
+
+      <div class="kpi-card hours">
+        <div class="kpi-header">
+          <span>Contact Hours / Wk</span>
+          <span>⏱️</span>
+        </div>
+        <div class="kpi-value text-cyan" id="kpiContactHours">297.0 hrs</div>
+        <div class="kpi-subtext">116.0 Day • 181.0 Evening</div>
+      </div>
+
+      <div class="kpi-card students">
+        <div class="kpi-header">
+          <span>Total Credits</span>
+          <span>🎓</span>
+        </div>
+        <div class="kpi-value" id="kpiTotalCredits" style="color: var(--accent-purple);">231.0 cr</div>
+        <div class="kpi-subtext">2,845 Enrolled Students</div>
+      </div>
+    </section>
+
+    <!-- Shift & Program Detailed Breakdown Cards -->
+    <section class="shift-breakdown-grid">
+      <!-- DAY SHIFT CARD -->
+      <div class="program-card">
+        <div class="program-card-header">
+          <div class="program-title">
+            <span class="badge badge-day" style="font-size: 0.85rem; padding: 0.35rem 0.75rem;">☀️ DAY SHIFT</span>
+            <span>Regular Program</span>
+          </div>
+          <div id="dayAssignedBadge" class="badge badge-unassigned">0 / 38 Assigned</div>
+        </div>
+
+        <div class="program-subgrid">
+          <div class="substat-box">
+            <div class="num" id="dayTotalSec">38</div>
+            <div class="desc">Total Sections</div>
+            <div style="font-size: 0.725rem; color: var(--accent-cyan); font-weight: 700; margin-top: 2px;" id="dayTotalHrs">116.0 hrs</div>
+          </div>
+          <div class="substat-box">
+            <div class="num" style="color: #67e8f9;" id="dayTheorySec">21</div>
+            <div class="desc">Theory</div>
+            <div style="font-size: 0.725rem; color: var(--text-muted); font-weight: 600; margin-top: 2px;" id="dayTheoryHrs">63.0 hrs</div>
+          </div>
+          <div class="substat-box">
+            <div class="num" style="color: #c4b5fd;" id="dayLabSec">17</div>
+            <div class="desc">Sessional/Lab</div>
+            <div style="font-size: 0.725rem; color: var(--text-muted); font-weight: 600; margin-top: 2px;" id="dayLabHrs">53.0 hrs</div>
+          </div>
+        </div>
+
+        <div class="quick-filter-bar">
+          <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 700; margin-right: 0.25rem;">QUICK FILTER:</span>
+          <button class="btn-filter-pill" onclick="window.applyQuickFilter('Day', 'ALL')">☀️ All Day (38)</button>
+          <button class="btn-filter-pill" onclick="window.applyQuickFilter('Day', 'THEORY')">📚 Day Theory (21)</button>
+          <button class="btn-filter-pill" onclick="window.applyQuickFilter('Day', 'SESSIONAL')">🧪 Day Labs (17)</button>
+        </div>
+      </div>
+
+      <!-- EVENING SHIFT CARD -->
+      <div class="program-card">
+        <div class="program-card-header">
+          <div class="program-title">
+            <span class="badge badge-evening" style="font-size: 0.85rem; padding: 0.35rem 0.75rem;">🌙 EVENING SHIFT</span>
+            <span>Evening Program</span>
+          </div>
+          <div id="eveAssignedBadge" class="badge badge-unassigned">0 / 60 Assigned</div>
+        </div>
+
+        <div class="program-subgrid">
+          <div class="substat-box">
+            <div class="num" id="eveTotalSec">60</div>
+            <div class="desc">Total Sections</div>
+            <div style="font-size: 0.725rem; color: var(--accent-cyan); font-weight: 700; margin-top: 2px;" id="eveTotalHrs">181.0 hrs</div>
+          </div>
+          <div class="substat-box">
+            <div class="num" style="color: #67e8f9;" id="eveTheorySec">34</div>
+            <div class="desc">Theory</div>
+            <div style="font-size: 0.725rem; color: var(--text-muted); font-weight: 600; margin-top: 2px;" id="eveTheoryHrs">102.0 hrs</div>
+          </div>
+          <div class="substat-box">
+            <div class="num" style="color: #c4b5fd;" id="eveLabSec">26</div>
+            <div class="desc">Sessional/Lab</div>
+            <div style="font-size: 0.725rem; color: var(--text-muted); font-weight: 600; margin-top: 2px;" id="eveLabHrs">79.0 hrs</div>
+          </div>
+        </div>
+
+        <div class="quick-filter-bar">
+          <span style="font-size: 0.75rem; color: var(--text-muted); font-weight: 700; margin-right: 0.25rem;">QUICK FILTER:</span>
+          <button class="btn-filter-pill" onclick="window.applyQuickFilter('Evening', 'ALL')">🌙 All Eve (60)</button>
+          <button class="btn-filter-pill" onclick="window.applyQuickFilter('Evening', 'THEORY')">📚 Eve Theory (34)</button>
+          <button class="btn-filter-pill" onclick="window.applyQuickFilter('Evening', 'SESSIONAL')">🧪 Eve Labs (26)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <nav class="tabs-navigation">
+      <button class="tab-btn active" data-tab="all">
+        📋 All Course Distribution <span class="tab-badge" id="badgeAllCount">98</span>
+      </button>
+      <button class="tab-btn" data-tab="labs">
+        🧪 Sessional / Lab Explorer <span class="tab-badge" id="badgeLabCount">43</span>
+      </button>
+      <button class="tab-btn" data-tab="workload">
+        👨‍🏫 Faculty Workload View <span class="tab-badge" id="badgeFacultyCount">0</span>
+      </button>
+      <button class="tab-btn" data-tab="analytics">
+        📊 Intake & Matrix Analytics
+      </button>
+          <button class="tab-btn" data-tab="faculty">
+        👨‍🏫 Faculty Directory <span class="tab-badge" id="badgeFacultyDirCount">16</span>
+      </button>
+    </nav>
+
+    <!-- Filter & Search Toolbar -->
+    <div class="toolbar">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input type="text" id="searchInput" placeholder="Search course code, title, intake, faculty code...">
+      </div>
+
+      <div class="filter-group">
+        <select id="shiftFilter" class="select-filter">
+          <option value="ALL">All Shifts (Day & Evening)</option>
+          <option value="Day">☀️ Day / Regular Shift</option>
+          <option value="Evening">🌙 Evening Shift</option>
+        </select>
+
+        <select id="typeFilter" class="select-filter">
+          <option value="ALL">All Course Types</option>
+          <option value="THEORY">📚 Theory Courses</option>
+          <option value="SESSIONAL">🧪 Sessional / Lab Courses</option>
+        </select>
+
+        <select id="statusFilter" class="select-filter">
+          <option value="ALL">All Allocation Status</option>
+          <option value="UNASSIGNED">⏳ Unassigned Only</option>
+          <option value="ASSIGNED">✓ Faculty Assigned Only</option>
+        </select>
+
+        <select id="intakeFilter" class="select-filter">
+          <option value="ALL">All Intakes</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Tab Panels -->
+
+    <!-- TAB 1: ALL COURSES TABLE & FACULTY ASSIGNING -->
+    <main id="tab-all" class="tab-panel active">
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Shift</th>
+              <th>Intake-Sec</th>
+              <th>Type</th>
+              <th>Course Code</th>
+              <th>Course Title</th>
+              <th style="text-align: center;">Contact Hr</th>
+              <th style="text-align: center;">Credit</th>
+              <th style="text-align: center;">Students</th>
+              <th>Status</th>
+              <th>Assign Faculty Code</th>
+            </tr>
+          </thead>
+          <tbody id="allTableBody">
+            <!-- Dynamic Rows rendered via JS -->
+          </tbody>
+        </table>
+      </div>
+    </main>
+
+    <!-- TAB 2: LAB / SESSIONAL EXPLORER -->
+    <main id="tab-labs" class="tab-panel">
+      <div class="banner-lab">
+        <div class="banner-lab-title">
+          <span style="font-size: 2rem;">🧪</span>
+          <div>
+            <h2>Day & Evening Sessional / Lab Course Explorer</h2>
+            <p id="labSummaryText">Showing 43 Lab/Sessional Sections with full line information</p>
+          </div>
+        </div>
+
+        <div class="filter-group">
+          <select id="labShiftFilter" class="select-filter" style="background: rgba(0,0,0,0.3); border-color: rgba(255,255,255,0.2);">
+            <option value="ALL">All Lab Shifts (Day & Evening)</option>
+            <option value="Day">☀️ Day Labs Only (17)</option>
+            <option value="Evening">🌙 Evening Labs Only (26)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Shift</th>
+              <th>Intake-Sec</th>
+              <th>Course Code</th>
+              <th>Sessional / Lab Title</th>
+              <th style="text-align: center;">Contact Hr</th>
+              <th style="text-align: center;">Credit</th>
+              <th style="text-align: center;">Students</th>
+              <th>Status</th>
+              <th>Assign Faculty Code</th>
+            </tr>
+          </thead>
+          <tbody id="labTableBody">
+            <!-- Lab Rows rendered via JS -->
+          </tbody>
+        </table>
+      </div>
+    </main>
+
+    <!-- TAB 3: FACULTY WORKLOAD MONITOR -->
+    <main id="tab-workload" class="tab-panel">
+      <div style="margin-bottom: 1rem; color: var(--text-secondary); font-size: 0.9rem;">
+        ⚡ Real-time faculty workload tracking compiled automatically from assigned faculty codes.
+      </div>
+      <div id="workloadGrid" class="workload-grid">
+        <!-- Faculty cards rendered via JS -->
+      </div>
+    </main>
+
+    <!-- TAB 4: INTAKE & MATRIX ANALYTICS -->
+    <main id="tab-analytics" class="tab-panel">
+      <div id="analyticsContainer">
+        <!-- Analytics matrix rendered via JS -->
+      </div>
+    </main>
+
+    <!-- TAB 5: FACULTY DIRECTORY & DESIGNATIONS -->
+    <main id="tab-faculty" class="tab-panel">
+      <div class="banner-faculty">
+        <div class="banner-faculty-title">
+          <span style="font-size: 2rem;">👨‍🏫</span>
+          <div>
+            <h2>Faculty Directory & Designation Manager</h2>
+            <p>Add and edit faculty codes, names, and titles used in Course Distribution & Word (.docx) exports.</p>
+          </div>
+        </div>
+
+        <div class="faculty-toolbar-actions">
+          <button type="button" class="btn btn-primary" onclick="window.openAddFacultyModal()">
+            ➕ Add New Faculty
+          </button>
+          <button type="button" class="btn btn-secondary" onclick="window.exportFacultyJson()">
+            📥 Export JSON
+          </button>
+          <button type="button" class="btn btn-secondary" onclick="document.getElementById('facultyFileInput').click()">
+            📤 Import JSON
+          </button>
+          <input type="file" id="facultyFileInput" accept=".json" style="display: none;" onchange="window.importFacultyJson(event)">
+          <button type="button" class="btn btn-danger" onclick="window.resetFacultyDefault()" style="background: rgba(225, 29, 72, 0.2); border: 1px solid rgba(225, 29, 72, 0.4); color: #fda4af;">
+            ↺ Reset Default
+          </button>
+        </div>
+      </div>
+
+      <div class="faculty-search-box">
+        <div class="search-box" style="flex: 1; max-width: 420px;">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="facultySearchInput" placeholder="Search faculty by code, full name, or designation...">
+        </div>
+      </div>
+
+      <div class="table-container">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th style="width: 140px;">Faculty Code</th>
+              <th>Full Name & Designation (Word Export Format)</th>
+              <th style="width: 150px; text-align: center;">Assigned Sections</th>
+              <th style="width: 150px; text-align: center;">Total Load</th>
+              <th style="width: 170px; text-align: center;">Actions</th>
+            </tr>
+          </thead>
+          <tbody id="facultyTableBody">
+            <!-- Faculty rows rendered via JS -->
+          </tbody>
+        </table>
+      </div>
+    </main>
+
+  </div>
+
+  <!-- Polished Settings Modal Dialog -->
+  <div id="settingsModal" class="modal-overlay">
+    <div class="modal-box glass-modal">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title">
+            <span class="icon-glow">⚙️</span> System Settings
+          </h3>
+          <p class="modal-subtitle">Configure Semester Term, Department, and University branding for reports and exports.</p>
+        </div>
+        <button id="btnCloseSettings" class="close-modal">&times;</button>
+      </div>
+
+      <form id="settingsForm" onsubmit="event.preventDefault(); window.saveSystemSettings();">
+        <!-- SEMESTER CONFIG -->
+        <div class="form-group mb-4">
+          <label class="form-label">
+            🎓 SEMESTER TERM NAME
+          </label>
+
+          <div class="input-with-icon">
+            <input type="text" id="inputSemester" class="form-control" placeholder="e.g. Fall 2026, Spring 2027, Summer 2026" required>
+          </div>
+
+          <div class="preset-chips-row">
+            <span class="chip-label">Quick Presets:</span>
+            <button type="button" class="preset-chip" onclick="window.setPresetSemester('Fall 2026')">Fall 2026</button>
+            <button type="button" class="preset-chip" onclick="window.setPresetSemester('Spring 2027')">Spring 2027</button>
+            <button type="button" class="preset-chip" onclick="window.setPresetSemester('Summer 2026')">Summer 2026</button>
+            <button type="button" class="preset-chip" onclick="window.setPresetSemester('Fall 2027')">Fall 2027</button>
+          </div>
+        </div>
+
+        <!-- DEPARTMENT CONFIG -->
+        <div class="form-group mb-4">
+          <label class="form-label">
+            🏛️ DEPARTMENT NAME
+          </label>
+
+          <div class="input-with-icon">
+            <input type="text" id="inputDepartment" class="form-control" placeholder="e.g. Department of Civil Engineering" required>
+          </div>
+
+          <div class="preset-chips-row">
+            <span class="chip-label">Quick Presets:</span>
+            <button type="button" class="preset-chip" onclick="window.setPresetDept('Department of Civil Engineering')">Civil (CE)</button>
+            <button type="button" class="preset-chip" onclick="window.setPresetDept('Department of Computer Science & Engineering')">CSE</button>
+            <button type="button" class="preset-chip" onclick="window.setPresetDept('Department of Electrical & Electronic Engineering')">EEE</button>
+            <button type="button" class="preset-chip" onclick="window.setPresetDept('Department of Textile Engineering')">Textile</button>
+          </div>
+        </div>
+
+        <!-- UNIVERSITY CONFIG -->
+        <div class="form-group mb-4">
+          <label class="form-label">
+            🏫 UNIVERSITY / INSTITUTION NAME
+          </label>
+
+          <div class="input-with-icon">
+            <input type="text" id="inputUniversity" class="form-control" placeholder="e.g. Bangladesh University of Business and Technology" required>
+          </div>
+        </div>
+
+        <!-- LIVE PREVIEW BADGE -->
+        <div class="preview-box">
+          <span class="preview-title">📋 Export Header Preview:</span>
+          <div class="preview-content">
+            <strong id="previewUniText">Bangladesh University of Business and Technology</strong><br>
+            <span id="previewDeptText" style="color: var(--accent-cyan); font-weight: 600;">Department of Civil Engineering</span> • Course Distribution • <span id="previewSemText" style="color: var(--accent-emerald); font-weight: 700;">Fall 2026</span>
+          </div>
+        </div>
+
+        <!-- MODAL FOOTER -->
+        <div class="modal-footer">
+          <button type="button" id="btnCancelSettings" class="btn btn-secondary">Cancel</button>
+          <button type="submit" class="btn btn-primary">
+            ✓ Save Settings
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  
+  <!-- Faculty Add/Edit Modal Dialog -->
+  <div id="facultyModal" class="modal-overlay">
+    <div class="modal-box glass-modal" style="max-width: 540px;">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="facultyModalTitle">
+            <span class="icon-glow">👨‍🏫</span> Add New Faculty
+          </h3>
+          <p class="modal-subtitle">Configure faculty code and designation details.</p>
+        </div>
+        <button id="btnCloseFacultyModal" class="close-modal" onclick="window.closeFacultyModal()">&times;</button>
+      </div>
+
+      <form id="facultyForm" onsubmit="event.preventDefault(); window.saveFacultyModal();">
+        <input type="hidden" id="editingOriginalCode" value="">
+        <div class="form-group mb-4">
+          <label class="form-label">
+            FACULTY CODE / INITIALS
+          </label>
+          <div class="input-with-icon">
+            <input type="text" id="inputFacultyCode" class="form-control" placeholder="e.g. MDZH, DSAM, MISH" required style="text-transform: uppercase;" oninput="window.updateFacultyModalPreview()">
+          </div>
+          <small style="color: var(--text-secondary); font-size: 0.8rem; margin-top: 4px; display: block;">Short unique code used in the course table schedule (e.g. MDZH)</small>
+        </div>
+
+        <div class="form-group mb-4">
+          <label class="form-label">
+            FULL NAME
+          </label>
+          <div class="input-with-icon">
+            <input type="text" id="inputFacultyName" class="form-control" placeholder="e.g. Md. Zahedul Hossain" required oninput="window.updateFacultyModalPreview()">
+          </div>
+        </div>
+
+        <div class="form-group mb-4">
+          <label class="form-label">
+            DESIGNATION & DEPARTMENT (LINE 2)
+          </label>
+          <div class="input-with-icon">
+            <input type="text" id="inputFacultyDesignation" class="form-control" placeholder="e.g. Lecturer, Dept. of CE" required oninput="window.updateFacultyModalPreview()">
+          </div>
+          <div class="preset-chips-row" style="margin-top: 0.5rem;">
+            <span class="chip-label">Quick Presets:</span>
+            <button type="button" class="preset-chip" onclick="window.setPresetFacultyDesig('Professor and Chairman, Dept. of CE')">Chairman</button>
+            <button type="button" class="preset-chip" onclick="window.setPresetFacultyDesig('Professor, Dept. of CE')">Professor</button>
+            <button type="button" class="preset-chip" onclick="window.setPresetFacultyDesig('Associate Professor, Dept. of CE')">Assoc. Prof</button>
+            <button type="button" class="preset-chip" onclick="window.setPresetFacultyDesig('Assistant Professor, Dept. of CE')">Asst. Prof</button>
+            <button type="button" class="preset-chip" onclick="window.setPresetFacultyDesig('Lecturer, Dept. of CE')">Lecturer</button>
+            <button type="button" class="preset-chip" onclick="window.setPresetFacultyDesig('Adjunct Faculty, Dept. of CE')">Adjunct</button>
+          </div>
+        </div>
+
+        <!-- LIVE PREVIEW BADGE -->
+        <div class="preview-box">
+          <span class="preview-title">📄 Word Export Cell Preview:</span>
+          <div class="preview-content" style="white-space: pre-line; line-height: 1.4;" id="previewFacultyInfo">
+            Md. Zahedul Hossain (MDZH)
+            Lecturer, Dept. of CE
+          </div>
+        </div>
+
+        <!-- MODAL FOOTER -->
+        <div class="modal-footer">
+          <button type="button" id="btnCancelFacultyModal" class="btn btn-secondary" onclick="window.closeFacultyModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">
+            💾 Save Faculty
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <datalist id="facultyCodeList"></datalist>
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- Data Script -->
+  <script src="course_data.js"></script>
+
+  <!-- Application Logic -->
+  <script src="app.js"></script>
+</body>
+</html>
