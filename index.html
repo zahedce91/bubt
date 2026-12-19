@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>zahed.pro.bd | Tools & Resources</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen transition-colors duration-300 flex flex-col">
+
+  <!-- Header -->
+  <header class="border-b border-slate-200 dark:border-slate-800 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md sticky top-0 z-10">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-3">
+        <div class="w-9 h-9 rounded-lg bg-indigo-600 text-white flex items-center justify-center font-bold text-lg shadow-sm">
+          Z
+        </div>
+        <div>
+          <h1 class="font-bold text-lg leading-none tracking-tight">zahed.pro.bd</h1>
+          <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Academic Tools & Web Apps</p>
+        </div>
+      </div>
+
+      <div class="flex items-center space-x-3">
+        <a href="https://github.com/zahedce91" target="_blank" class="p-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" title="GitHub Profile">
+          <i data-lucide="github" class="w-5 h-5"></i>
+        </a>
+        <button id="themeToggle" class="p-2 rounded-lg text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors" title="Toggle Dark Mode">
+          <i data-lucide="moon" class="w-5 h-5 hidden dark:block"></i>
+          <i data-lucide="sun" class="w-5 h-5 block dark:hidden"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 flex-grow w-full">
+    
+    <!-- Hero Section -->
+    <div class="mb-10 flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+      <div>
+        <h2 class="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">Repository Directory</h2>
+        <p class="text-slate-600 dark:text-slate-400 mt-2 max-w-2xl">
+          Quick access to all available web applications, trackers, and resource folders hosted in this repository.
+        </p>
+      </div>
+
+      <!-- Search Bar -->
+      <div class="relative w-full md:w-72">
+        <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+        <input 
+          type="text" 
+          id="searchInput" 
+          placeholder="Filter files or tools..." 
+          class="w-full pl-9 pr-4 py-2 text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500/50 transition-shadow shadow-sm"
+        >
+      </div>
+    </div>
+
+    <!-- Cards Grid -->
+    <div id="fileGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      <!-- Cards are injected dynamically via JavaScript below so it's super easy to add new ones! -->
+    </div>
+
+    <!-- Empty State -->
+    <div id="noResults" class="hidden text-center py-16">
+      <i data-lucide="file-question" class="w-12 h-12 mx-auto text-slate-400 mb-3"></i>
+      <h3 class="text-lg font-medium text-slate-900 dark:text-white">No matching files found</h3>
+      <p class="text-slate-500 dark:text-slate-400 text-sm mt-1">Try searching with a different keyword.</p>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 py-6 mt-auto">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 dark:text-slate-400 gap-2">
+      <p>&copy; <span id="year"></span> <strong>zahed.pro.bd</strong>. All rights reserved.</p>
+      <p>Hosted on GitHub Pages</p>
+    </div>
+  </footer>
+
+  <!-- Data & Interactivity Script -->
+  <script>
+    // =========================================================================
+    // EASY CONFIGURATION: Add, edit, or remove your repo files right here!
+    // =========================================================================
+    const repoItems = [
+      {
+        title: "Course Distribution",
+        filename: "course-distribution-main/",
+        url: "./course-distribution-main/",
+        description: "Directory containing course distribution resources and web files.",
+        type: "folder",
+        icon: "folder-kanban",
+        color: "blue"
+      },
+      {
+        title: "Weekly Schedule",
+        filename: "WeeklySchedule.html",
+        url: "./WeeklySchedule.html",
+        description: "Interactive weekly class and activity schedule planner.",
+        type: "html",
+        icon: "calendar-days",
+        color: "emerald"
+      },
+      {
+        title: "CO-PO Mapping",
+        filename: "copo.html",
+        url: "./copo.html",
+        description: "Course Outcome (CO) and Program Outcome (PO) mapping tool.",
+        type: "html",
+        icon: "target",
+        color: "violet"
+      },
+      {
+        title: "Course Tracker",
+        filename: "course_tracker.html",
+        url: "./course_tracker.html",
+        description: "Track course progress, syllabus completion, and milestones.",
+        type: "html",
+        icon: "book-open-check",
+        color: "amber"
+      },
+      {
+        title: "Exam Duty",
+        filename: "examduty.html",
+        url: "./examduty.html",
+        description: "Manage and view exam invigilation duties and schedules.",
+        type: "html",
+        icon: "clipboard-list",
+        color: "rose"
+      },
+      {
+        title: "Semester Tracker",
+        filename: "semester_tracker.html",
+        url: "./semester_tracker.html",
+        description: "Keep track of overall semester progress, dates, and tasks.",
+        type: "html",
+        icon: "graduation-cap",
+        color: "cyan"
+      },
+      {
+        title: "Token Generator",
+        filename: "token_generator.html",
+        url: "./token_generator.html",
+        description: "Utility tool to generate tokens quickly and easily.",
+        type: "html",
+        icon: "key-round",
+        color: "indigo"
+      }
+    ];
+
+    // Color badge helper
+    const colorMap = {
+      blue:    "bg-blue-50 text-blue-600 dark:bg-blue-500/10 dark:text-blue-400",
+      emerald: "bg-emerald-50 text-emerald-600 dark:bg-emerald-500/10 dark:text-emerald-400",
+      violet:  "bg-violet-50 text-violet-600 dark:bg-violet-500/10 dark:text-violet-400",
+      amber:   "bg-amber-50 text-amber-600 dark:bg-amber-500/10 dark:text-amber-400",
+      rose:    "bg-rose-50 text-rose-600 dark:bg-rose-500/10 dark:text-rose-400",
+      cyan:    "bg-cyan-50 text-cyan-600 dark:bg-cyan-500/10 dark:text-cyan-400",
+      indigo:  "bg-indigo-50 text-indigo-600 dark:bg-indigo-500/10 dark:text-indigo-400",
+    };
+
+    const fileGrid = document.getElementById('fileGrid');
+    const searchInput = document.getElementById('searchInput');
+    const noResults = document.getElementById('noResults');
+
+    function renderCards(items) {
+      fileGrid.innerHTML = '';
+      if (items.length === 0) {
+        noResults.classList.remove('hidden');
+        return;
+      }
+      noResults.classList.add('hidden');
+
+      items.forEach(item => {
+        const badgeClass = colorMap[item.color] || colorMap.indigo;
+        const typeLabel = item.type === 'folder' ? 'FOLDER' : 'APP / HTML';
+        
+        const card = document.createElement('a');
+        card.href = item.url;
+        card.className = "group relative bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-col justify-between hover:border-indigo-400 dark:hover:border-indigo-500/70 hover:shadow-lg hover:-translate-y-0.5 transition-all duration-200";
+        
+        card.innerHTML = `
+          <div>
+            <div class="flex items-start justify-between mb-4">
+              <div class="w-11 h-11 rounded-xl flex items-center justify-center ${badgeClass}">
+                <i data-lucide="${item.icon}" class="w-5 h-5"></i>
+              </div>
+              <span class="text-[10px] font-semibold tracking-wider uppercase px-2 py-1 rounded-md bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400">
+                ${typeLabel}
+              </span>
+            </div>
+            
+            <h3 class="text-base font-semibold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+              ${item.title}
+            </h3>
+            <p class="text-xs font-mono text-slate-400 dark:text-slate-500 mt-0.5 truncate" title="${item.filename}">
+              ${item.filename}
+            </p>
+            <p class="text-sm text-slate-600 dark:text-slate-400 mt-3 leading-relaxed">
+              ${item.description}
+            </p>
+          </div>
+
+          <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs font-medium text-indigo-600 dark:text-indigo-400">
+            <span>Open ${item.type === 'folder' ? 'Folder' : 'Tool'}</span>
+            <i data-lucide="arrow-up-right" class="w-4 h-4 transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"></i>
+          </div>
+        `;
+        fileGrid.appendChild(card);
+      });
+
+      lucide.createIcons();
+    }
+
+    // Search Filter
+    searchInput.addEventListener('input', (e) => {
+      const q = e.target.value.toLowerCase().trim();
+      const filtered = repoItems.filter(item => 
+        item.title.toLowerCase().includes(q) || 
+        item.filename.toLowerCase().includes(q) || 
+        item.description.toLowerCase().includes(q)
+      );
+      renderCards(filtered);
+    });
+
+    // Dark Mode Toggle
+    const themeToggle = document.getElementById('themeToggle');
+    const htmlEl = document.documentElement;
+
+    if (localStorage.getItem('theme') === 'dark' || 
+       (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+      htmlEl.classList.add('dark');
+    }
+
+    themeToggle.addEventListener('click', () => {
+      htmlEl.classList.toggle('dark');
+      localStorage.setItem('theme', htmlEl.classList.contains('dark') ? 'dark' : 'light');
+    });
+
+    // Set current year & initial render
+    document.getElementById('year').textContent = new Date().getFullYear();
+    renderCards(repoItems);
+  </script>
+</body>
+</html>
